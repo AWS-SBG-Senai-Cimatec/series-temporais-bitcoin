@@ -7,24 +7,18 @@ import pandas as pd
 import streamlit as st
 
 # ==============================================================================
-# CONFIGURAÇÃO CENTRAL DOS ARQUIVOS DE PREVISÕES
-# Prioriza previsoes_modelos.csv em data/ e faz fallback para exemplo.
+# CONFIGURAÇÃO CENTRAL DO ARQUIVO DE PREVISÕES
 # ==============================================================================
-CAMINHOS_PREVISOES = [
-    Path("data/previsoes_modelos.csv"),
-    Path("para_o_grupo/previsoes_modelos.csv"),
-    Path("para_o_grupo/previsoes_exemplo.csv"),
-    Path("data/previsoes_exemplo.csv"),
-    Path("previsoes_exemplo.csv"),
-]
+CAMINHO_PREVISOES = Path("data/previsoes_modelos.csv")
 
 MAPA_ROTULOS = {
     "real": "Real",
     "naive": "Naive (base)",
+    "gradient_boosting": "Gradient Boosting",
+    "ridge_retorno": "Ridge (retorno)",
     "regressao_linear": "Regressão Linear",
     "ridge": "Ridge",
     "knn": "KNN (variação)",
-    "exemplo": "Exemplo",
 }
 
 st.set_page_config(
@@ -134,14 +128,6 @@ st.markdown(
 )
 
 
-def resolver_caminho_csv(caminhos: list[Path]) -> Path:
-    """Resolve o primeiro arquivo de previsões disponível na lista."""
-    for candidato in caminhos:
-        if candidato.exists():
-            return candidato
-    return caminhos[0]
-
-
 def formatar_nome_curto(nome: str) -> str:
     """Deixa os rótulos curtos e claros para legenda e tabelas."""
     baixa = nome.strip().lower()
@@ -189,7 +175,7 @@ def montar_grafico_linhas(
             tooltip=[
                 alt.Tooltip(f"{nome_data}:T", title="Data", format="%d/%m/%Y"),
                 alt.Tooltip("Série:N", title="Série"),
-                alt.Tooltip("Valor:Q", title="Valor", format=",.2f"),
+                alt.Tooltip("Valor:Q", title="Valor (US$)", format=",.2f"),
             ],
         )
         .properties(height=390)
@@ -239,8 +225,8 @@ def montar_grafico_barras_erro(df_comparativo: pd.DataFrame) -> alt.Chart:
             alt.Tooltip("Série:N", title="Série"),
             alt.Tooltip("Erro médio (%):Q", title="Erro médio (%)", format=".2f"),
             alt.Tooltip(
-                "Diferença média (pontos):Q",
-                title="Diferença média (pontos)",
+                "Diferença média (US$):Q",
+                title="Diferença média (US$)",
                 format=",.2f",
             ),
             alt.Tooltip(
@@ -271,7 +257,7 @@ def carregar_dados_previsao(
     if not caminho.exists():
         raise FileNotFoundError(
             f"Arquivo não encontrado em '{caminho}'. "
-            "Gere data/previsoes_modelos.csv ou mantenha para_o_grupo/previsoes_exemplo.csv."
+            "Execute o notebook `notebooks/04a_lineares_e_knn.ipynb` para gerar `data/previsoes_modelos.csv`."
         )
 
     df = pd.read_csv(caminho)
@@ -339,7 +325,7 @@ def calcular_metricas_serie(
     coluna_real: str,
     coluna_prev: str,
 ) -> dict[str, float] | None:
-    """Calcula diferença média em pontos, erro percentual médio e % de dias até 1% do real."""
+    """Calcula diferença média em US$, erro percentual médio e % de dias até 1% do real."""
     par = df[[coluna_real, coluna_prev]].dropna()
     if par.empty:
         return None
@@ -379,7 +365,7 @@ def gerar_tabela_comparativa(
                     "Erro médio (%)": (
                         round(res["mape"], 2) if np.isfinite(res["mape"]) else None
                     ),
-                    "Diferença média (pontos)": round(res["mae"], 2),
+                    "Diferença média (US$)": round(res["mae"], 2),
                     "Dias até 1% do real": (
                         round(res["ate_1pct"], 1)
                         if np.isfinite(res["ate_1pct"])
@@ -409,18 +395,24 @@ def montar_tabela_extremos(
     base = pd.DataFrame(
         {
             "Data": df.index.strftime("%d/%m/%Y"),
-            "Real": df[col_real].values,
-            nome_prev: df[col_prev].values,
-            "Diferença": (df[col_real] - df[col_prev]).abs().values,
+            "Real (US$)": df[col_real].values,
+            f"{nome_prev} (US$)": df[col_prev].values,
+            "Diferença (US$)": (df[col_real] - df[col_prev]).abs().values,
         }
-    ).dropna(subset=["Diferença"])
+    ).dropna(subset=["Diferença (US$)"])
 
-    base["Erro %"] = (base["Diferença"] / base["Real"].replace(0, np.nan)).abs() * 100
-    ordenado = base.sort_values("Diferença", ascending=not maiores).head(5).copy()
+    base["Erro %"] = (
+        base["Diferença (US$)"] / base["Real (US$)"].replace(0, np.nan)
+    ).abs() * 100
+    ordenado = base.sort_values("Diferença (US$)", ascending=not maiores).head(5).copy()
 
-    ordenado["Real"] = ordenado["Real"].map(lambda v: f"{v:,.2f}")
-    ordenado[nome_prev] = ordenado[nome_prev].map(lambda v: f"{v:,.2f}")
-    ordenado["Diferença"] = ordenado["Diferença"].map(lambda v: f"{v:,.2f}")
+    ordenado["Real (US$)"] = ordenado["Real (US$)"].map(lambda v: f"{v:,.2f}")
+    ordenado[f"{nome_prev} (US$)"] = ordenado[f"{nome_prev} (US$)"].map(
+        lambda v: f"{v:,.2f}"
+    )
+    ordenado["Diferença (US$)"] = ordenado["Diferença (US$)"].map(
+        lambda v: f"{v:,.2f}"
+    )
     ordenado["Erro %"] = ordenado["Erro %"].map(
         lambda v: f"{v:.2f}%" if pd.notna(v) else "-"
     )
@@ -441,27 +433,21 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-caminho_ativo = resolver_caminho_csv(CAMINHOS_PREVISOES)
-
 try:
     df_base, nome_col_data, col_real, cols_prev = carregar_dados_previsao(
-        caminho_ativo
+        CAMINHO_PREVISOES
     )
 except Exception as erro:
     st.error(f"Não foi possível carregar os dados de previsão: {erro}")
     st.info(
-        "Dica: gere `data/previsoes_modelos.csv` no notebook `04a_lineares_e_knn.ipynb` "
-        "ou verifique se `para_o_grupo/previsoes_exemplo.csv` existe."
+        "Dica: execute todas as células do notebook `notebooks/04a_lineares_e_knn.ipynb` "
+        "para gerar `data/previsoes_modelos.csv` localmente antes de abrir o painel."
     )
     st.stop()
 
-usando_exemplo = "exemplo" in caminho_ativo.name.lower()
-status_badge = (
-    f"🧪 Modo demonstração — base exemplo (`{caminho_ativo}`)"
-    if usando_exemplo
-    else f"✅ Base de modelos gerada (`{caminho_ativo}`)"
+st.caption(
+    f"✅ Base de modelos carregada (`{CAMINHO_PREVISOES}`)  |  Eixo de tempo: `{nome_col_data}`"
 )
-st.caption(f"{status_badge}  |  Eixo de tempo: `{nome_col_data}`")
 
 st.markdown(
     """
@@ -480,9 +466,9 @@ st.markdown(
         </ul>
         <div class="glossario-box">
             <strong>Glossário rápido para qualquer pessoa entender:</strong><br>
-- <strong>Real:</strong> o valor histórico observado de fato no dia (é o gabarito).<br>
-- <strong>Naive (base):</strong> uma referência simples (como repetir o valor anterior) usada para testar se um modelo entrega algo além do óbvio.<br>
-- <strong>Exemplo:</strong> dado ilustrativo de teste usado quando a base gerada em <code>data/previsoes_modelos.csv</code> ainda não está presente na máquina.
+            - <strong>Real:</strong> o preço de fechamento histórico observado de fato no dia (é o gabarito).<br>
+            - <strong>Naive (base):</strong> referência simples em que a previsão de amanhã é igual ao fechamento de hoje.<br>
+            - <strong>Modelos avaliados:</strong> Gradient Boosting, Ridge (retorno) e KNN (variação) comparados diretamente com o baseline Naive.
         </div>
     </div>
     """,
@@ -542,7 +528,7 @@ if df_filtrado.empty:
     st.stop()
 
 todas_series = list(df_filtrado.columns)
-padrao_series = ([col_real] if col_real else []) + cols_prev[:4]
+padrao_series = ([col_real] if col_real else []) + cols_prev
 if not padrao_series:
     padrao_series = todas_series
 
@@ -568,7 +554,7 @@ if not df_comp.empty:
     melhor = df_comp.iloc[0]
     melhor_nome = str(melhor["Série"])
     melhor_erro_pct = melhor["Erro médio (%)"]
-    melhor_diff_pts = melhor["Diferença média (pontos)"]
+    melhor_diff_pts = melhor["Diferença média (US$)"]
     melhor_ate_1pct = melhor["Dias até 1% do real"]
 
     st.markdown(
@@ -577,7 +563,7 @@ if not df_comp.empty:
             <p>
                 <strong>O que os números dizem entre {periodo_txt}:</strong> a série com menor erro médio foi
                 <strong>{melhor_nome}</strong>, com erro percentual médio de <strong>{melhor_erro_pct:.2f}%</strong>
-                (diferença média de <strong>{melhor_diff_pts:,.2f}</strong> pontos) e ficando a até 1% do
+                (diferença média de <strong>US$ {melhor_diff_pts:,.2f}</strong>) e ficando a até 1% do
                 valor real em <strong>{melhor_ate_1pct:.1f}%</strong> dos dias analisados.
             </p>
         </div>
@@ -602,7 +588,7 @@ if not df_comp.empty:
         help="Em qual porcentagem dos dias a diferença ficou em até 1% do valor real.",
     )
     ultimo_real_txt = (
-        f"{float(df_filtrado[col_real].dropna().iloc[-1]):,.2f}"
+        f"US$ {float(df_filtrado[col_real].dropna().iloc[-1]):,.2f}"
         if col_real and df_filtrado[col_real].notna().any()
         else "-"
     )
@@ -618,7 +604,7 @@ else:
     c3.metric("Data final", data_fim.strftime("%d/%m/%Y"))
 
 # ==============================================================================
-# ABAS DE APRESENTAÇÃO DOS RESULTADOS (CURVAS PRIMEIRO, DEPOIS RANKING)
+# ABAS DE APRESENTAÇÃO DOS RESULTADOS
 # ==============================================================================
 if not series_selecionadas:
     st.info("Selecione pelo menos uma série na barra lateral para visualizar os resultados.")
@@ -642,7 +628,7 @@ with aba_curvas:
     chart_curvas = montar_grafico_linhas(
         df_series=df_plot,
         nome_data=nome_col_data,
-        titulo_eixo_y="Valor",
+        titulo_eixo_y="Preço de Fechamento (US$)",
     )
     st.altair_chart(chart_curvas, use_container_width=True)
 
@@ -681,7 +667,13 @@ with aba_ranking:
             )
 
         modelos_nao_naive = [c for c in cols_prev if "naive" not in c.lower()]
-        serie_analise = modelos_nao_naive[0] if modelos_nao_naive else cols_prev[0]
+        opcoes_extremos = modelos_nao_naive if modelos_nao_naive else cols_prev
+        serie_analise = st.selectbox(
+            "Modelo para inspeção dos maiores e menores desvios:",
+            options=opcoes_extremos,
+            index=0,
+            format_func=formatar_nome_curto,
+        )
         nome_serie_analise = formatar_nome_curto(serie_analise)
 
         st.divider()
@@ -717,4 +709,20 @@ with aba_ranking:
 with aba_tabela:
     st.subheader("Dados detalhados do recorte")
     st.caption(
-        "Confira os valores dia a dia do período escolhido ou clique no botão abaixo para
+        "Confira os valores dia a dia do período escolhido ou clique no botão abaixo para baixar o CSV filtrado."
+    )
+    df_exibicao = (
+        df_filtrado[series_selecionadas]
+        .rename(columns=formatar_nome_curto)
+        .reset_index()
+    )
+    df_exibicao[nome_col_data] = df_exibicao[nome_col_data].dt.strftime("%d/%m/%Y")
+    st.dataframe(df_exibicao, use_container_width=True, hide_index=True)
+
+    csv_bytes = df_filtrado[series_selecionadas].to_csv().encode("utf-8")
+    st.download_button(
+        label="⬇️ Baixar recorte em CSV",
+        data=csv_bytes,
+        file_name=f"previsoes_bitcoin_{data_ini.strftime('%Y%m%d')}_{data_fim.strftime('%Y%m%d')}.csv",
+        mime="text/csv",
+    )
