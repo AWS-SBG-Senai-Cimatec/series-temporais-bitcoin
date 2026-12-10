@@ -500,11 +500,22 @@ Nenhuma janela superou o naive no treino, então o experimento foi encerrado e n
 ## Conclusão
 
 Foram testados modelos lineares, KNN, árvores e baselines com deriva. Nenhum superou o naive de forma significativa. Com preços e volume passados como variáveis, o preço de hoje (mais uma deriva pequena) é praticamente o melhor preditor simples do preço de amanhã, o que é coerente com o preço do Bitcoin se comportar quase como um passeio aleatório de um dia para o outro.
-
+O modelo com o menor MAE foi o Gradient Boosting (80,21 contra 80,43 do naive), por isso é o destaque da comparação. A margem, porém, é apertada: a melhora média de 0,22 dólar por dia é menor que o erro-padrão (0,26), então não dá para afirmar que ele é melhor que o naive. Ele foi escolhido por ter o menor número, e não por uma vantagem comprovada.
 O projeto tem finalidade de aprendizado: o valor está no método (divisão temporal, baseline, ausência de vazamento e ajuste só com o treino). Não é recomendação financeira.
+
+## Tabela de previsões do app
+
+O arquivo `data/previsoes_modelos.csv` segue o formato combinado: uma linha por dia previsto, com a coluna `data` (o dia do preço previsto, que é o dia seguinte ao da previsão), `real` e uma coluna por modelo. Para o app ficou só com os principais (naive, Gradient Boosting, Ridge sobre retornos e KNN prevendo a variação), para não deixar o gráfico carregado. Todos os modelos continuam no notebook e neste documento. O arquivo fica em `data/`, que não vai para o GitHub.
 
 ## Versionamento de modelos com Joblib
 
-*A completar: para que serve salvar o modelo treinado e como o `models/registro.json` guarda as versões.*
+O Joblib salva um modelo já treinado em um arquivo (`.joblib`), para ser carregado depois sem treinar de novo e dar as mesmas previsões. Foram salvos três modelos em `models/`: o naive, o Ridge sobre retornos e o Gradient Boosting (o de menor MAE), seguindo a escolha do grupo de guardar só os principais e manter a pasta limpa.
 
+O nome de cada arquivo leva a versão: `<nome>_v<N>.joblib`, por exemplo `gradient_boosting_v1.joblib`. A versão no nome permite guardar uma versão nova do modelo sem perder a anterior.
+
+O arquivo `models/registro.json` guarda a "ficha" de cada modelo salvo: nome, versão, arquivo, métricas no teste, período de treino, data de treino, o alvo e as variáveis que ele usa. Os campos `alvo` e `variaveis` foram acrescentados ao combinado porque o Ridge e o Gradient Boosting devolvem o **retorno** do dia seguinte, e não o preço. Para voltar ao preço: preço de hoje × (1 + retorno previsto).
+
+O naive não aprende nada, mas foi salvo como uma classe (`ModeloNaive`, em `src/modelos.py`) com os mesmos métodos `fit` e `predict`, para ser tratado como os outros. Para carregar os modelos, o projeto precisa estar no caminho do Python (por exemplo, com `sys.path.append("..")` nos notebooks).
+
+Depois de salvar, os arquivos foram carregados de volta e as previsões conferidas: a diferença para as originais é zero.
 
