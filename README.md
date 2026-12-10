@@ -1,17 +1,30 @@
-# Séries temporais do Bitcoin
+# Previsão de Séries Temporais do Bitcoin com Machine Learning
 
-Projeto de análise e previsão do fechamento diário do Bitcoin com dados da Bitstamp.
+Projeto voltado ao estudo prático de **séries temporais** aplicadas ao histórico diário do **Bitcoin** (`close`, em US$), comparando modelos de *machine learning* contra um *baseline* *Naive* com divisão temporal estrita para evitar vazamento de dados.
 
-## Rodar localmente
+> **Aviso:** Projeto com finalidade estritamente educacional e experimental. Não constitui recomendação financeira ou de investimento.
 
-1. Crie um ambiente Python 3.10+ e instale `requirements.txt`.
-2. Baixe o CSV de candles de um minuto do [Bitcoin Historical Data no Kaggle](https://www.kaggle.com/datasets/mczielinski/bitcoin-historical-data).
-3. Gere a base diária na raiz do projeto:
+---
 
+## Estrutura do projeto
+
+- `src/`: funções de preparação de variáveis (`features.py`), métricas de erro (`metricas.py`) e classes/funções de modelagem (`modelos.py`).
+- `notebooks/`: experimentos, validação cruzada temporal (`TimeSeriesSplit`), comparação de modelos e geração das previsões.
+- `models/`: modelos salvos com `joblib` (`naive`, `ridge_retorno` e `gradient_boosting`) e metadados em `models/registro.json`.
+- `docs/conceitos.md`: documentação aprofundada sobre divisão temporal, vazamento de dados, métricas, experimentos e resultados.
+- `app.py`: aplicação interativa em **Streamlit** para explorar curvas, rankings de erro e tabelas do recorte selecionado.
+- `data/`: arquivos gerados localmente (ignorados no Git), como `data/btc_diario.csv` e `data/previsoes_modelos.csv`.
+
+---
+
+## Como executar localmente
+
+1. **Ative o ambiente virtual e instale as dependências** (caso ainda não estejam instaladas):
    ```bash
-   python preparar_arquivos.py --entrada "caminho/bitcoin_minute.csv"
-   ```
+   python -m venv .venv
+   # Windows (PowerShell):
+   .venv\Scripts\Activate.ps1
+   # Linux / macOS:
+   source .venv/bin/activate
 
-4. Abra os notebooks a partir da raiz. Eles leem `data/btc_diario.csv`.
-
-Veja [docs/dados.md](docs/dados.md) para instalação, formatos de data aceitos, intervalo, agregação, dias incompletos, validações e regras de versionamento. A pasta `data/` e os arquivos gerados em `models/` são locais e ignorados pelo Git.
+   pip install -r requirements.txt
