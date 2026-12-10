@@ -1,0 +1,54 @@
+[
+  {
+    "nome": "naive",
+    "versao": 1,
+    "arquivo": "naive_v1.joblib",
+    "metricas": {
+      "MAE": 80.42923186342836,
+      "RMSE": 99.68150424153964,
+      "MAPE_%": 0.49818302538571946
+    },
+    "periodo_treino": null,
+    "data_treino": null,
+    "alvo": "preco_dia_seguinte",
+    "variaveis": [
+      "close_lag_1"
+    ]
+  },
+  {
+    "nome": "ridge_retorno",
+    "versao": 1,
+    "arquivo": "ridge_retorno_v1.joblib",
+    "metricas": {
+      "MAE": 80.34894946314716,
+      "RMSE": 99.5034526370688,
+      "MAPE_%": 0.4977202216358422
+    },
+    "periodo_treino": "2018-01-31 a 2024-12-31",
+    "data_treino": "2026-12-09",
+    "alvo": "retorno_dia_seguinte",
+    "variaveis": [
+      "retorno_1d",
+      "retorno_7d",
+      "retorno_30d"
+    ]
+  },
+  {
+    "nome": "gradient_boosting",
+    "versao": 1,
+    "arquivo": "gradient_boosting_v1.joblib",
+    "metricas": {
+      "MAE": 80.20500001790705,
+      "RMSE": 99.22828506044861,
+      "MAPE_%": 0.4969359683831305
+    },
+    "periodo_treino": "2018-01-31 a 2024-12-31",
+    "data_treino": "2026-12-09",
+    "alvo": "retorno_dia_seguinte",
+    "variaveis": [
+      "retorno_1d",
+      "retorno_7d",
+      "retorno_30d"
+    ]
+  }
+]
