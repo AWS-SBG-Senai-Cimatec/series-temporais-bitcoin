@@ -4,9 +4,9 @@
     "versao": 1,
     "arquivo": "naive_v1.joblib",
     "metricas": {
-      "MAE": 80.42923186342836,
-      "RMSE": 99.68150424153964,
-      "MAPE_%": 0.49818302538571946
+      "MAE": 1397.4613276836158,
+      "RMSE": 1978.1575851217153,
+      "MAPE_%": 1.6523236361830582
     },
     "periodo_treino": null,
     "data_treino": null,
@@ -20,12 +20,12 @@
     "versao": 1,
     "arquivo": "ridge_retorno_v1.joblib",
     "metricas": {
-      "MAE": 80.34894946314716,
-      "RMSE": 99.5034526370688,
-      "MAPE_%": 0.4977202216358422
+      "MAE": 1405.5327251942188,
+      "RMSE": 1987.3472491584237,
+      "MAPE_%": 1.6632868857345593
     },
     "periodo_treino": "2018-01-31 a 2024-12-31",
-    "data_treino": "2026-12-09",
+    "data_treino": "2026-12-10",
     "alvo": "retorno_dia_seguinte",
     "variaveis": [
       "retorno_1d",
@@ -38,12 +38,12 @@
     "versao": 1,
     "arquivo": "gradient_boosting_v1.joblib",
     "metricas": {
-      "MAE": 80.20500001790705,
-      "RMSE": 99.22828506044861,
-      "MAPE_%": 0.4969359683831305
+      "MAE": 1404.3860071960487,
+      "RMSE": 1989.2367873337896,
+      "MAPE_%": 1.6629881666417292
     },
     "periodo_treino": "2018-01-31 a 2024-12-31",
-    "data_treino": "2026-12-09",
+    "data_treino": "2026-12-10",
     "alvo": "retorno_dia_seguinte",
     "variaveis": [
       "retorno_1d",

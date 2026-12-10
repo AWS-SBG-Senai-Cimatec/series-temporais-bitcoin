@@ -26,6 +26,8 @@ def _interpretar_datas(valores: pd.Series, nome: str = "data") -> pd.Series:
         return pd.to_datetime(numericos, unit=escala, utc=True, errors="coerce")
 
     textos = valores.astype("string").str.strip()
+    if textos[nao_vazios].str.fullmatch(r"\d{4}-\d{2}-\d{2}").all():
+        return pd.to_datetime(textos, format="%Y-%m-%d", utc=True, errors="coerce")
     try:
         return pd.to_datetime(textos, format="mixed", dayfirst=True, utc=True, errors="coerce")
     except (TypeError, ValueError):  # pandas anterior ao suporte de format="mixed"
@@ -84,7 +86,7 @@ def criar_features(diario: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
         raise ValueError("O índice não pode conter datas duplicadas.")
     if base.empty:
         raise ValueError("O DataFrame diário está vazio.")
-    dias_esperados = pd.date_range(base.index.min(), base.index.max(), freq="D")
+    dias_esperados = pd.date_range(base.index.min(), base.index.max(), freq="D").astype(base.index.dtype)
     if not base.index.equals(dias_esperados):
         raise ValueError("A série tem lacunas ou datas fora da frequência diária; corrija os dados antes de criar o alvo do dia seguinte.")
     features = pd.DataFrame(index=base.index)
