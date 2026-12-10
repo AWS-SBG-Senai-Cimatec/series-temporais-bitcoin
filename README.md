@@ -1,30 +1,14 @@
-# Previsão de Séries Temporais do Bitcoin com Machine Learning
+# Séries temporais do Bitcoin
 
-Projeto voltado ao estudo prático de **séries temporais** aplicadas ao histórico diário do **Bitcoin** (`close`, em US$), comparando modelos de *machine learning* contra um *baseline* *Naive* com divisão temporal estrita para evitar vazamento de dados.
+Projeto de análise e previsão do fechamento diário do Bitcoin com dados da Bitstamp, comparando modelos de *machine learning* contra *baseline* com validação temporal e visualização interativa em Streamlit.
 
-> **Aviso:** Projeto com finalidade estritamente educacional e experimental. Não constitui recomendação financeira ou de investimento.
+> Projeto com finalidade educacional e experimental. Não constitui recomendação financeira.
 
----
+## Rodar localmente
 
-## Estrutura do projeto
+1. Crie um ambiente Python 3.10+ e instale `requirements.txt`.
+2. Baixe o CSV de candles de um minuto do [Bitcoin Historical Data no Kaggle](https://www.kaggle.com/datasets/mczielinski/bitcoin-historical-data).
+3. Gere a base diária na raiz do projeto:
 
-- `src/`: funções de preparação de variáveis (`features.py`), métricas de erro (`metricas.py`) e classes/funções de modelagem (`modelos.py`).
-- `notebooks/`: experimentos, validação cruzada temporal (`TimeSeriesSplit`), comparação de modelos e geração das previsões.
-- `models/`: modelos salvos com `joblib` (`naive`, `ridge_retorno` e `gradient_boosting`) e metadados em `models/registro.json`.
-- `docs/conceitos.md`: documentação aprofundada sobre divisão temporal, vazamento de dados, métricas, experimentos e resultados.
-- `app.py`: aplicação interativa em **Streamlit** para explorar curvas, rankings de erro e tabelas do recorte selecionado.
-- `data/`: arquivos gerados localmente (ignorados no Git), como `data/btc_diario.csv` e `data/previsoes_modelos.csv`.
-
----
-
-## Como executar localmente
-
-1. **Ative o ambiente virtual e instale as dependências** (caso ainda não estejam instaladas):
    ```bash
-   python -m venv .venv
-   # Windows (PowerShell):
-   .venv\Scripts\Activate.ps1
-   # Linux / macOS:
-   source .venv/bin/activate
-
-   pip install -r requirements.txt
+   python preparar_arquivos.py --entrada "caminho/bitcoin_minute.csv"
