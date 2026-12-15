@@ -56,8 +56,8 @@ Caso queira baixar os dados brutos e executar todo o fluxo de processamento e tr
 ## Design, Protótipo e Apresentação
 
 - **Telas exportadas no repositório:** pasta [`design/`](./design) (`01 · Curvas no Tempo`, `02 · Ranking e Maiores Erros`, `03 · Tabela e Download` e `Componentes v2`).
-- **Protótipo interativo (Figma):** [Acessar protótipo no Figma](COLE_AQUI_O_LINK_DO_FIGMA)
-- **Kit base de conteúdo (Canva):** [Acessar apresentação no Canva](COLE_AQUI_O_LINK_DO_CANVA)
+- **Protótipo interativo (Figma):** [Acessar protótipo no Figma](https://www.figma.com/design/nUfUvmgM3eROCdZuftpicu/Bitcoin?node-id=46-2&t=oqUVDl26ghW1KGgH-1)
+- **Kit base de conteúdo (Canva):** [Acessar apresentação no Canva](https://canva.link/7ahrtoix600fpdl)
 
 ---
 
